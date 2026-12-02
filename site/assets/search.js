@@ -39,7 +39,8 @@ const notes = [{"id":"688fb137","title":"Architectural equivariance versus objec
 {"id":"e2dee3bd","title":"Wedderburn decomposition and isotypic blocks — trailhead","url":"/symo-forest/notes/e2dee3bd/","tags":["meta","algebra"],"aliases":["Wedderburn trailhead","isotypic blocks trailhead"]},
 {"id":"9a072006","title":"Weight-space symmetries and orbit projections — trailhead","url":"/symo-forest/notes/9a072006/","tags":["meta","symmetry"],"aliases":["symmetry trailhead"]},
 {"id":"3862bdb6","title":"Why evaluating fixed factor coordinates at a surrogate width changes the operator","url":"/symo-forest/notes/3862bdb6/","tags":["algebra","scale"],"aliases":["shrink warning","surrogate size","fixed factors at smaller n"]},
-{"id":"57bf40fa","title":"Worked example: a 3×4 weight matrix under three symmetry groups","url":"/symo-forest/notes/57bf40fa/","tags":["algebra"],"aliases":["running example","3x4 example","the 12x12 operator"]}];
+{"id":"57bf40fa","title":"Worked example: a 3×4 weight matrix under three symmetry groups","url":"/symo-forest/notes/57bf40fa/","tags":["algebra"],"aliases":["running example","3x4 example","the 12x12 operator"]},
+{"id":"26df7a45","title":"Worked example: end-to-end preconditioning of a two-layer MLP","url":"/symo-forest/notes/26df7a45/","tags":["algebra","scale","implementation"],"aliases":["end-to-end walkthrough","MLP walkthrough","end-to-end example"]}];
 const $ = (id) => document.getElementById(id);
 let active = 0;
 const modal = $('search-modal'), input = $('search-input'), results = $('search-results');

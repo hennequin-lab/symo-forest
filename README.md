@@ -1,6 +1,6 @@
 # Orbit averages and the commutant algebra — a symo forest
 
-An [EG](https://github.com/hennequin-lab/eg) vault of 41 atomic notes and 10
+An [EG](https://github.com/hennequin-lab/eg) vault of 42 atomic notes and 11
 vector [Hugin](https://github.com/raven-ml/raven) figures on weight-space
 permutation symmetries, exact orbit projections, the partition and commutant
 algebras, the Wedderburn isotypic decomposition, canonical test vectors, block
@@ -27,8 +27,9 @@ eg build --vault .
 ```
 
 Start at **Orbit averages and the commutant algebra — map of the vault**
-(`54900ffe`), or browse all ten visuals in **Gallery of orbit-average figures**
-(`8f5747b6`).
+(`index`), follow **Worked example: end-to-end preconditioning of a two-layer MLP**
+(`26df7a45`) for a complete group-theory-free walkthrough, or browse all eleven
+visuals in **Gallery of orbit-average figures** (`8f5747b6`).
 
 ## Regenerating the Hugin figures (`src/`)
 

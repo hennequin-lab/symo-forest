@@ -9,7 +9,7 @@ aliases = ["Helmert vector", "z_parallel", "z_perp", "two test vectors", "seven 
 
 # Explicit canonical test vectors for k = 1 and k = 2
 
-The function `Kind.test_vectors ~k ~n` in `murder/packages/symo/lib/kind.ml` constructs the explicit [[0c051391|canonical test vectors]] $bold(z)_(lambda a) in RR^(n^k)$ for $k in {0, 1, 2}$ in [[b50cfe81|the stable range]] $n >= 2k$. Every vector is built from a fixed unit internal vector $bold(e)_lambda in cal(S)_lambda$ and normalized to unit Euclidean/Frobenius norm, with mutually orthogonal copies so that the copy Gram matrix is the identity: $bold(G)_lambda = bold(I)_(m_lambda)$.
+The function `Kind.test_vectors ~k ~n` in `murder/packages/symo/lib/kind.ml` constructs the explicit [[0c051391|canonical test vectors]] $bold(z)_(lambda a) in RR^(n^k)$ for $k in {0, 1, 2}$ at any supported dimension $n$ (`Kind.check ~k ~n`, keeping all kinds with $d_lambda(n) > 0$; in [[b50cfe81|the stable range]] $n >= 2k$, all kinds below are active). Every vector is built from a fixed unit internal vector $bold(e)_lambda in cal(S)_lambda$ and normalized to unit Euclidean/Frobenius norm, with mutually orthogonal copies so that the copy Gram matrix is the identity: $bold(G)_lambda = bold(I)_(m_lambda)$.
 
 Throughout, let $bold(1)_n = (1, dots, 1)^top in RR^n$ be the all-ones vector, $bold(J)_n = bold(1)_n bold(1)_n^top in RR^(n times n)$ the all-ones matrix, and
 ```typst

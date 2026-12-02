@@ -33,7 +33,7 @@ This identity is exact for any elementwise activation $phi$ (`tanh`, ReLU, GELU,
 
 ## Kronecker form on vectorized leaves
 
-To treat linear operators on parameter tensors uniformly, vectorize each parameter leaf by stacking its axes. Under the standard identity $op("vec")(bold(A) bold(X) bold(B)^top) = (bold(B) ⊗ bold(A)) op("vec")(bold(X))$ (or, upon reordering tensor factors so that the permuted axes come first and the untouched *free* axes come second), each parameter leaf $W_i$ decomposes as a tensor product
+To treat linear operators on parameter tensors uniformly, flatten each parameter leaf row-by-row. Under row-major vectorization, $op("vec")_"row"(bold(A) bold(X) bold(B)^top) = (bold(A) ⊗ bold(B)) op("vec")_"row"(bold(X))$. Reordering tensor axes where needed so that the permuted axes come first and the untouched *free* axes come second (for instance, viewing $bold(W)_2^top in RR^(n times d_"out")$ with the hidden axis first), each parameter leaf $W_i$ decomposes as a tensor product
 ```typst
 W_i ≅ V^(⊗k_i) ⊗ F_i,
 ```
@@ -54,4 +54,4 @@ In the two-layer network above:
 
 When a single group permutes both the rows and the columns of a square matrix $bold(W) in RR^(n times n)$ — as in [[c35dde47|a vanilla recurrent network]] where $bold(W) mapsto bold(P)_sigma bold(W) bold(P)_sigma^top$ — that leaf has $k = 2$ and $f = 1$, so $rho(sigma) = bold(P)_sigma ⊗ bold(P)_sigma$. The factorization $rho_i (sigma) = bold(P)_sigma^(⊗k_i) ⊗ bold(I)_(F_i)$ separates the group action on $V^(⊗k_i)$ from the trivial action on $F_i$, which is the structural premise of [[46af9ff5|the Wedderburn decomposition]] and [[dc31c6c2|declarative symmetry specifications in symo]].
 
-![Second-order orbit averages $cal(R)_2(bold(w), bold(w))$ and $cal(R)_2(bold(g), bold(g))$ for a two-hidden-layer MLP ($3 -> 6 -> 5 -> 2$, leaves $bold(W)_1, bold(b)_1, bold(W)_2, bold(b)_2, bold(W)_3$, $D = 69$) under $cal(S)_6 times cal(S)_5$, showing how the middle weight matrix $bold(W)_2$ (`[Perm 1; Perm 0]`) couples the two hidden-layer permutation groups.](figures/mlp_tree_mosaic.svg)
+![Second-order orbit averages $cal(R)_2(bold(w), bold(w))$ and $cal(R)_2(bold(g), bold(g))$ for a two-hidden-layer MLP ($3 -> 6 -> 5 -> 2$, leaves $bold(W)_1, bold(b)_1, bold(W)_2, bold(b)_2, bold(W)_3$, $D = 69$) under $cal(S)_6 times cal(S)_5$, showing how the middle weight matrix $bold(W)_2$ (rows permuted by group $1$, columns by group $0$: `[Perm 1; Perm 0]`) couples the two hidden-layer permutation groups.](figures/mlp_tree_mosaic.svg)

@@ -5,7 +5,7 @@
 (implicit_transitive_deps false)
 
 (pin
- (url "../../murder")
+ (url "git+file:///home/hennequi/code/modern/murder")
  (package
   (name symo))
  (package

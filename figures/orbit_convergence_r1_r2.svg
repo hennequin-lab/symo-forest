@@ -18,7 +18,7 @@
 <path d="M244.036 298.995L260.536 298.995" fill="none" stroke="#4e79a7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g data-id="[2,&quot;legend&quot;,&quot;mc_cat&quot;,&quot;cat&quot;]">
-<path d="M244.036 312.195L260.536 312.195" fill="none" stroke="#f28e2c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244.036 312.195L260.536 312.195" fill="none" stroke="#de7c09" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="263.286 272.229 278.165 284.014 287.156 292.928 295.712 302.944 308.503 312.385 314.782 320.718 323.503 328.728 334.287 342.96 349.021 351.419 357.191 359.975 365.389 370.76 376.532 380.259 385.818 391.889 397.661 400.445 404.056 412.999 415.784 421.845 425.572 431.131 439.233 444.459" y="302.597" font-family="hf96d7d8533865cfd3" font-size="9.9" fill="currentColor" fill-opacity="0.75" style="font-variant-ligatures:none;font-kerning:none;font-feature-settings:'liga' 0,'clig' 0,'calt' 0,'rlig' 0,'kern' 0,'ccmp' 0,'locl' 0,'mark' 0,'mkmk' 0" xml:space="preserve">Monte Carlo sample average (M draws)</text>
 <text x="263.286 272.229 276.894 280.505 285.058 291.478 295.045 301.465 305.076 307.86 311.423 317.194 320.569 326.34 329.903 335.675 341.524 347.18 352.951 355.736 360.961 363.359 369.295 375.357" y="315.797" font-family="hf96d7d8533865cfd3" font-size="9.9" fill="currentColor" fill-opacity="0.75" style="font-variant-ligatures:none;font-kerning:none;font-feature-settings:'liga' 0,'clig' 0,'calt' 0,'rlig' 0,'kern' 0,'ccmp' 0,'locl' 0,'mark' 0,'mkmk' 0" xml:space="preserve">M^(-1/2) reference slope</text>
@@ -2172,7 +2172,7 @@
 <g data-id="[2]">
 <g data-id="[2,0]">
 <path d="M27.791 338.857L70.239 357.323L95.07 366.828L112.687 376.572L137.518 387.369L155.135 394.279L179.966 404.904L197.584 410.253L222.414 418.196L240.032 428.427L264.862 435.838L282.48 446.639L307.31 456.666L324.928 466.371L349.758 478.376L367.376 485.728L392.207 493.478L409.824 501.895" fill="none" stroke="#4e79a7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M27.791 338.857L70.239 356.682L95.07 367.109L112.687 374.507L137.518 384.934L155.135 392.332L179.966 402.759L197.584 410.157L222.414 420.584L240.032 427.982L264.862 438.41L282.48 445.808L307.31 456.235L324.928 463.633L349.758 474.06L367.376 481.458L392.207 491.885L409.824 499.283" fill="none" stroke="#f28e2c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27.791 338.857L70.239 356.682L95.07 367.109L112.687 374.507L137.518 384.934L155.135 392.332L179.966 402.759L197.584 410.157L222.414 420.584L240.032 427.982L264.862 438.41L282.48 445.808L307.31 456.235L324.928 463.633L349.758 474.06L367.376 481.458L392.207 491.885L409.824 499.283" fill="none" stroke="#de7c09" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g data-id="[2,1]">
 <use href="#hs3e3bba4ad5069fde" x="27.791" y="338.857" fill="#1f77b4" data-row="0"/>

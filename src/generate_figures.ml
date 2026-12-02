@@ -5,16 +5,18 @@
 
 (* Hugin figure suite and numerical verification examples for symo-forest.
 
-   Generates nine figures in [-d <out-dir>] (default: [../figures]):
-   1. [running_example_3x4.png]      — 3x4 leaf under {e}, S_3, B_3, and S_3 x S_4
-   2. [pi_perp_blocks_3x4.png]       — Pi/Pi_perp basis and row mean-covariance identity
-   3. [orbit_convergence_r1_r2.png]  — exact projection R2 vs Monte Carlo orbit sampling
-   4. [mlp_tree_mosaic.png]          — two-hidden-layer MLP mosaic (S_6 x S_5)
-   5. [rnn_mlp_mosaic.png]           — 7-leaf MLP-step RNN mosaic (G_h x G_z = S_8 x S_6)
-   6. [vanilla_rnn_15_patterns.png]  — vanilla RNN (k = 2): B_4 = 15 patterns & 11 values
-   7. [gru_mosaic.png]               — 8-leaf GRU mosaic and 15-value cross-gate tile
-   8. [test_vectors_and_blocks_k2.png] — the 7 canonical k=2 test vectors & block spectrum
-   9. [transport_vs_naive_surrogate.png] — exact width transport vs naive fixed factors *)
+   Generates eleven vector SVG figures in [-d <out-dir>] (default: [../figures]):
+   1.  [running_example_3x4.svg]       — 3x4 leaf under {e}, S_3, B_3, and S_3 x S_4
+   2.  [pi_perp_blocks_3x4.svg]        — Pi/Pi_perp basis and row mean-covariance identity
+   3.  [orbit_convergence_r1_r2.svg]   — exact projection R2 vs Monte Carlo orbit sampling
+   4.  [mlp_tree_mosaic.svg]           — two-hidden-layer MLP mosaic (S_6 x S_5)
+   5.  [rnn_mlp_mosaic.svg]            — 7-leaf MLP-step RNN mosaic (G_h x G_z = S_8 x S_6)
+   6.  [vanilla_rnn_15_patterns.svg]   — vanilla RNN (k = 2): B_4 = 15 patterns & 11 values
+   7.  [gru_mosaic.svg]                — 10-leaf GRU mosaic and 15-value cross-gate tile
+   8.  [test_vectors_and_blocks_k2.svg] — the 7 canonical k=2 test vectors
+   9.  [transport_vs_naive_surrogate.svg] — exact width transport vs naive fixed factors
+   10. [wedderburn_spectra_multiplicity.svg] — Wedderburn block spectra & multiplicities
+   11. [mlp_end_to_end_roundtrip.svg]  — end-to-end MLP damped-GGN block round trip *)
 
 open Base
 open Nx
@@ -1335,3 +1337,222 @@ let () =
       ]
   in
   save_fig ~w:540. ~h:860. "wedderburn_spectra_multiplicity.svg" fig10
+
+(* ------------------------------------------------------------------------
+   Figure 11: End-to-end two-layer MLP damped-GGN preconditioning round trip
+   ------------------------------------------------------------------------ *)
+
+module Mlp_e2e = struct
+  type ('a, _) t =
+    { w1 : 'a (* hidden x in:  6 x 2 = 12 *)
+    ; b1 : 'a (* hidden:       6          *)
+    ; w2 : 'a (* out x hidden: 1 x 6 = 6  *)
+    ; b2 : 'a (* out:          1          *)
+    }
+  [@@deriving ptree, sexp]
+
+  let n = 6
+  let d_in = 2
+  let d_out = 1
+  let batch = 16
+
+  let dims =
+    { w1 = [ n; d_in ]
+    ; b1 = [ n ]
+    ; w2 = [ d_out; n ]
+    ; b2 = [ d_out ]
+    }
+
+  let symmetries : (Symmetry.spec list, _) t =
+    { w1 = [ Symmetry.Perm 0; Symmetry.Id ]
+    ; b1 = [ Symmetry.Perm 0 ]
+    ; w2 = [ Symmetry.Id; Symmetry.Perm 0 ]
+    ; b2 = [ Symmetry.Id ]
+    }
+
+  let normal key scale shape = Infix.(Rng.normal ~key float32 shape *$ scale)
+
+  let init key =
+    { w1 = normal (Rng.fold_in key 0) 0.6 [| n; d_in |]
+    ; b1 = normal (Rng.fold_in key 1) 0.6 [| n |]
+    ; w2 = normal (Rng.fold_in key 2) 1.8 [| d_out; n |]
+    ; b2 = normal (Rng.fold_in key 3) 0.4 [| d_out |]
+    }
+
+  let forward (p : ('d Nx.float32_t, 'd) t) ~x =
+    let h = tanh Infix.((x *@ transpose p.w1) + p.b1) in
+    Infix.((h *@ transpose p.w2) + p.b2)
+
+  let flatten (p : (Nx.host Nx.float32_t, Nx.host) t) =
+    concatenate ~axis:0
+      [ reshape [| -1 |] p.w1
+      ; reshape [| -1 |] p.b1
+      ; reshape [| -1 |] p.w2
+      ; reshape [| -1 |] p.b2
+      ]
+
+  let leaves =
+    [ "W1", n * d_in
+    ; "b1", n
+    ; "W2", d_out * n
+    ; "b2", d_out
+    ]
+end
+
+module S_e2e = Symo.Make (Mlp_e2e)
+
+module Mlp_e2e_n2 = struct
+  type ('a, 'd) t = ('a, 'd) Mlp_e2e.t
+  let walk = Mlp_e2e.walk
+  let dims = { Mlp_e2e.w1 = [ 2; 2 ]; b1 = [ 2 ]; w2 = [ 1; 2 ]; b2 = [ 1 ] }
+  let symmetries = Mlp_e2e.symmetries
+end
+
+module O_e2e_n2 = Orbit.Make (Mlp_e2e_n2)
+
+let () =
+  let x = Rng.normal ~key:(Rng.key 701) float32 [| Mlp_e2e.batch; Mlp_e2e.d_in |] in
+  let p_teacher = Mlp_e2e.init (Rng.key 702) in
+  let y_target = Mlp_e2e.forward p_teacher ~x in
+  let p0 = Mlp_e2e.init (Rng.key 703) in
+  let loss p = mean (square Infix.(Mlp_e2e.forward p ~x - y_target)) in
+  let _, grads = Rune.value_and_grad S_e2e.ptree loss p0 in
+  let outputs p = Mlp_e2e.forward p ~x in
+  let samples = S_e2e.ggn ~outputs p0 in
+
+  (* Stage 1: Average R2(g_s, g_s) over the M=16 per-output GGN samples -> 41 factors *)
+  let m_samples = (Nx.shape samples.w1).(0) in
+  let sample_tree s =
+    { Mlp_e2e.w1 = slice [ Nx.I s ] samples.w1
+    ; b1 = slice [ Nx.I s ] samples.b1
+    ; w2 = slice [ Nx.I s ] samples.w2
+    ; b2 = slice [ Nx.I s ] samples.b2
+    }
+  in
+  let packed_sum =
+    List.init m_samples ~f:(fun s ->
+      let gs = sample_tree s in
+      S_e2e.Second_order.factors_of_pair gs gs |> S_e2e.Second_order.pack)
+    |> List.reduce_exn ~f:(fun a b -> Infix.(a + b))
+  in
+  let packed_factors = Infix.(packed_sum *$ (1. /. Float.of_int m_samples)) in
+  let factors = S_e2e.Second_order.unpack packed_factors in
+  let s_dense = S_e2e.Second_order.dense_of_factors factors in
+
+  (* Stage 2: Decode 41 factors -> B_empty (5x5) and B_[1] (4x4) *)
+  let blocks = S_e2e.Second_order.blocks_of_factors factors in
+  let b_empty = List.nth_exn blocks 0 in
+  let b_std = List.nth_exn blocks 1 in
+
+  (* Check surrogate transport to n_s = 2 (D_2 = 9 = 5 + 4) *)
+  let factors_n2 = S_e2e.Second_order.transport ~dims:Mlp_e2e_n2.dims factors in
+  let s_dense_n2 = O_e2e_n2.Second_order.dense_of_factors factors_n2 in
+  let sorted_eigs m =
+    let w, _ = eigh float64 (cast float64 m) in
+    let arr = to_array (cast float32 w) in
+    Array.sort arr ~compare:Float.compare;
+    arr
+  in
+  let eig_b0 = sorted_eigs b_empty in
+  let eig_b1 = sorted_eigs b_std in
+  let eig_s25 = sorted_eigs s_dense in
+  let eig_s9 = sorted_eigs s_dense_n2 in
+  let eig_blocks_9 = Array.concat [ eig_b0; eig_b1 ] in
+  Array.sort eig_blocks_9 ~compare:Float.compare;
+  let eig_blocks_25 =
+    Array.concat ([ eig_b0 ] @ List.init (Mlp_e2e.n - 1) ~f:(fun _ -> eig_b1))
+  in
+  Array.sort eig_blocks_25 ~compare:Float.compare;
+  let max_abs_arr a b =
+    Array.fold2_exn a b ~init:0.0 ~f:(fun acc x y -> Float.max acc (Float.abs (x -. y)))
+  in
+
+  (* Stage 3: Analytic damped inverse (B_lambda + damping * I)^(-1) via eigh *)
+  let damping = 0.80 in
+  let inv_blocks = Solve.damped_inverse_blocks ~damping blocks in
+  let inv_b_empty = List.nth_exn inv_blocks 0 in
+  let inv_b_std = List.nth_exn inv_blocks 1 in
+
+  (* Stage 4: Re-encode blocks -> 41 factors and apply in O(D) *)
+  let inv_factors = S_e2e.Second_order.factors_of_blocks inv_blocks in
+  let inv_s_dense = S_e2e.Second_order.dense_of_factors inv_factors in
+  let inv_s_ref = Solve.damped_inverse ~damping s_dense in
+  let step_symo =
+    S_e2e.Second_order.apply ~factors:inv_factors grads |> Mlp_e2e.flatten
+  in
+  let step_dense = Infix.(inv_s_ref *@ reshape [| 25; 1 |] (Mlp_e2e.flatten grads)) |> reshape [| 25 |] in
+  let err_inv_mat = item [] (max (abs Infix.(inv_s_dense - inv_s_ref))) in
+  let err_step = item [] (max (abs Infix.(step_symo - step_dense))) in
+  Stdio.printf
+    "End-to-end MLP (n=%d, D=25, factors_size=%d):\n  B_0 eigs (5x5): [%s]\n  B_[1] eigs (4x4, x5): [%s]\n  max |eig(S_25) - eig(blocks)| = %.2e\n  max |eig(S_n2_surrogate_9x9) - eig(B_0 + B_[1])| = %.2e\n  max |(S+λI)^(-1)_roundtrip - dense| = %.2e\n  max |apply(c', g) - dense_solve| = %.2e\n%!"
+    Mlp_e2e.n
+    S_e2e.Second_order.factors_size
+    (String.concat ~sep:", " (Array.to_list (Array.map eig_b0 ~f:(Printf.sprintf "%.4f"))))
+    (String.concat ~sep:", " (Array.to_list (Array.map eig_b1 ~f:(Printf.sprintf "%.4f"))))
+    (max_abs_arr eig_s25 eig_blocks_25)
+    (max_abs_arr eig_s9 eig_blocks_9)
+    err_inv_mat
+    err_step;
+
+  let dom = (-1.15, 1.15) in
+  let mosaic_e2e m leaves =
+    let offsets =
+      List.folding_map leaves ~init:0 ~f:(fun acc (_, sz) -> acc + sz, acc)
+    in
+    let boundaries = List.tl_exn offsets in
+    let rules = grid_rules ~width:0.45 boundaries in
+    let labels =
+      List.filter (List.map2_exn leaves offsets ~f:(fun (name, sz) o -> name, sz, o))
+        ~f:(fun (_, sz, _) -> sz >= 5)
+      |> List.map ~f:(fun (name, sz, o) ->
+        let cx = Float.of_int o +. (0.76 *. Float.of_int sz) in
+        let cy = Float.of_int o +. (0.24 *. Float.of_int sz) in
+        Hugin.text
+          ~x:(Hugin.num ~scale:(lin ()) (scalar cx))
+          ~y:(Hugin.num ~scale:(linr ()) (scalar cy))
+          ~fill:(Hugin.const (Hugin.Color.v 0.12 0.12 0.15))
+          ~text:(Hugin.const (Hugin.Text.v name))
+          ())
+    in
+    bare_matrix ~rules ~labels (heatmap ~scale_name:"e2e" ~domain:dom m)
+  in
+  let p_sg =
+    mosaic_e2e s_dense Mlp_e2e.leaves
+    |> Hugin.title "(a) Orbit GGN S_g (25×25)"
+  in
+  let p_b0 =
+    bare_matrix
+      ~rules:(grid_rules ~width:0.45 [ 2; 3; 4 ])
+      (heatmap ~scale_name:"e2e" ~domain:dom b_empty)
+    |> Hugin.title "(b) Mean block B_0 (5×5, ×1)"
+  in
+  let p_b1 =
+    bare_matrix
+      ~rules:(grid_rules ~width:0.45 [ 2; 3 ])
+      (heatmap ~scale_name:"e2e" ~domain:dom b_std)
+    |> Hugin.title "(c) Contrast block B_[1] (4×4, ×5)"
+  in
+  let p_isg =
+    mosaic_e2e inv_s_dense Mlp_e2e.leaves
+    |> Hugin.title "(f) Re-encoded (S_g + γI)⁻¹ (25×25)"
+  in
+  let p_ib0 =
+    bare_matrix
+      ~rules:(grid_rules ~width:0.45 [ 2; 3; 4 ])
+      (heatmap ~scale_name:"e2e" ~domain:dom inv_b_empty)
+    |> Hugin.title "(d) (B_0 + γI)⁻¹ via eigh (5×5)"
+  in
+  let p_ib1 =
+    bare_matrix
+      ~rules:(grid_rules ~width:0.45 [ 2; 3 ])
+      (heatmap ~scale_name:"e2e" ~domain:dom inv_b_std)
+    |> Hugin.title "(e) (B_[1] + γI)⁻¹ via eigh (4×4)"
+  in
+  let fig11 =
+    Hugin.grid
+      [ [ p_sg; p_isg ]
+      ; [ p_b0; p_ib0 ]
+      ; [ p_b1; p_ib1 ]
+      ]
+  in
+  save_fig ~w:540. ~h:810. "mlp_end_to_end_roundtrip.svg" fig11

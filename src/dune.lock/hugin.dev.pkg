@@ -10,6 +10,6 @@
 (source
  (fetch
   (url
-   git+https://github.com/raven-ml/raven.git#76fdde9051c0cce98be71b4750ce6e20b8aeb3ad)))
+   git+https://github.com/raven-ml/raven.git#4b243d33b8105c97a7913fe7fd94007f3459f151)))
 
 (dev)

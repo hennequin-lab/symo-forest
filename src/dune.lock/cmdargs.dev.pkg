@@ -1,9 +1,7 @@
 (version dev)
 
 (build
- (all_platforms
-  ((action
-    (run dune build -p %{pkg-self:name} -j %{jobs} %{pkg-self:name}.install)))))
+ (all_platforms ((dune))))
 
 (depends
  (all_platforms
@@ -11,6 +9,7 @@
 
 (source
  (fetch
-  (url file:///home/hennequi/code/modern/murder)))
+  (url
+   git+file:///home/hennequi/code/modern/murder#a7b9fd09f9caa8d9702b7973e89cd1b70d7c11fd)))
 
 (dev)
